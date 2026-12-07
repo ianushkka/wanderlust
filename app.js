@@ -115,7 +115,16 @@ app.post("/listings",validateListing,async(req,res)=>{
 
 // delete req
 app.delete("/listings/:id",async(req,res)=>{
-    const id = req.params.id;  
+    const id = req.params.id;
+    
+    const currentListing = await Listing.findById(id); 
+
+    if(!currentListing){
+        throw new ExpressError(404,"Listing not found");
+    }
+
+    await Review.deleteMany({_id : {$in: currentListing.reviews }});
+
     await Listing.deleteOne({_id:id});
     res.redirect("/listings");
 
