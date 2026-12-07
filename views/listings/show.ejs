@@ -21,7 +21,43 @@
         <form action="/listings/<%= currentListing._id %>?_method=DELETE" method="POST" class="delete-listing-btn">    
             <button>Delete</button>
         </form>
+
+        <hr>
+
+        <form action="/listings/<%= currentListing._id%>/reviews" method="POST" novalidate class="needs-validation">
+
+            <h4>Leave a review</h4>
+
+            <input type="range" id="rating" name="review[rating]" min="1" max="5" value="3" class="form-range">
+
+            <div class="mb-3">
+                <label for="comment" class="form-label">Comment</label>
+                <textarea id="comment" name="review[comment]" rows="3" class="form-control" required></textarea>
+            </div>
+
+            <button class="btn btn-outline-dark">Submit</button>
+
+
+        </form>
+
+        <hr>
+        <h4>All Reviews</h4>
+        <% if (currentListing.reviews.length === 0) { %>
+            <p class="text-muted">No reviews yet.</p>
+        <% } %>
         
+        <% for (let review of currentListing.reviews) { %>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Rating: <%= review.rating %> / 5</h6>
+                    <p class="card-text"><%= review.comment %></p>
+                </div>
+
+                <form action="/listings/<%= currentListing._id%>/reviews/<%= review._id %>?_method=DELETE" method="POST">
+                    <button class="btn btn-sm btn-dark mb-2 ms-2">Delete</button>
+                </form>
+            </div>
+        <% } %>
     </div>
 
 </div>
