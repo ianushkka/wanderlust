@@ -62,7 +62,7 @@ router.patch("/:id",validateListing,async(req,res)=>{
     if(!update){
         throw new ExpressError(404,"Listing not found");
     }
-    
+    req.flash("success","Listing updated");
     res.redirect("/listings");
 
 })
@@ -70,7 +70,8 @@ router.patch("/:id",validateListing,async(req,res)=>{
 // post for new listing
 router.post("/",validateListing,async(req,res)=>{
     const newListing = req.body.listing; 
-    await Listing.insertOne(newListing); 
+    await Listing.insertOne(newListing);
+    req.flash("success","New listing created"); 
     res.redirect("/listings");
     
 })
@@ -88,6 +89,8 @@ router.delete("/:id",async(req,res)=>{
     await Review.deleteMany({_id : {$in: currentListing.reviews }});
 
     await Listing.deleteOne({_id:id});
+
+    req.flash("success","Listing deleted");
     res.redirect("/listings");
 
 })

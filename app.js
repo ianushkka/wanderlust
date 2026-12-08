@@ -6,6 +6,10 @@ const ejsMate = require("ejs-mate");
 const methodOverride = require("method-override");
 const ExpressError = require("./utils/ExpressError.js"); 
 
+const session = require("express-session");
+const flash = require("connect-flash");
+
+
 
 
 const listings = require("./routes/listing.js");
@@ -34,13 +38,35 @@ app.use(methodOverride("_method"));
 app.engine("ejs",ejsMate);
 app.use(express.static(path.join(__dirname, 'public')));
 
+const sessionOptions = {
+    secret: process.env.SECRET || "mysupersecretstring",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days from now (in ms)
+        maxAge: 7 * 24 * 60 * 60 * 1000,               // 7 days (in ms)
+        httpOnly: true
+    }
+};
+
+app.use(session(sessionOptions));
+app.use(flash());
+
+app.use((req,res,next)=>{
+    res.locals.success = req.flash("success");
+    res.locals.error = req.flash("error"); 
+    next();
+})
+
 // ROOT Route
 app.get("/",(req,res)=>{
     res.send("Hi, i am root .");
 })  
 
+
 app.use("/listings", listings);
 app.use("/listings/:id", reviews);
+
 
 // 404 for any URL that matched no route
 app.use((req,res,next)=>{
