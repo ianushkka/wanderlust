@@ -4,6 +4,9 @@ const router = express.Router();
 const User = require("../models/users.js");
 
 const {signupSchema} = require("../schema.js"); 
+const passport = require("passport");
+
+
 
 
 const validateSignup = (req,res,next) =>{
@@ -16,11 +19,12 @@ const validateSignup = (req,res,next) =>{
     next();
 }
 
-
+// get signup form
 router.get("/signup",(req,res)=>{
     res.render("users/signup.ejs");
 })
 
+// post signup form
 router.post("/signup", validateSignup, async(req,res)=>{
     try{
         const {username, email, password} =  req.body;
@@ -33,9 +37,24 @@ router.post("/signup", validateSignup, async(req,res)=>{
     }catch(e){
         req.flash("error", e.message);
         res.redirect("/signup");
-    }
-    
-    
+    }  
 })
+
+// get login form
+router.get("/login",(req,res)=>{
+    res.render("users/login.ejs");
+})
+
+// post login 
+router.post("/login",
+    passport.authenticate("local", {
+        failureRedirect: "/login",
+        failureFlash: true
+    }),
+    (req, res) => {
+        req.flash("success", "Welcome back to Wanderlust!");
+        res.redirect("/listings");
+    }
+);
 
 module.exports = router;
