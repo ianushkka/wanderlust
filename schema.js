@@ -18,3 +18,9 @@ module.exports.reviewSchema = Joi.object({
         comment : Joi.string().trim().required()
     }).required()  
 });
+
+module.exports.signupSchema = Joi.object({
+    username: Joi.string().trim().required(),
+    email: Joi.string().trim().email().required(),
+    password: Joi.string().min(6).required()
+});
