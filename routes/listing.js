@@ -5,8 +5,7 @@ const router = express.Router();
 const Listing = require("../models/listings.js");
 const {listingSchema} = require("../schema.js");
 const Review = require("../models/reviews.js");
-const ExpressError = require("../utils/ExpressError.js");
-const {isLoggedIn} = require("../middleware.js");
+const ExpressError = require("../utils/ExpressError.js"); 
 
 
 const validateListing = (req,res,next) =>{
@@ -25,7 +24,7 @@ router.get("/",async(req,res)=>{
 })
 
 // get for new listing form
-router.get("/new", isLoggedIn, (req,res)=>{
+router.get("/new", (req,res)=>{
     res.render("listings/new.ejs");
 
 })
@@ -69,7 +68,7 @@ router.patch("/:id",validateListing,async(req,res)=>{
 })
 
 // post for new listing
-router.post("/",isLoggedIn,validateListing,async(req,res)=>{
+router.post("/",validateListing,async(req,res)=>{
     const newListing = req.body.listing; 
     await Listing.insertOne(newListing);
     req.flash("success","New listing created"); 
