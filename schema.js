@@ -22,5 +22,5 @@ module.exports.reviewSchema = Joi.object({
 module.exports.signupSchema = Joi.object({
     username: Joi.string().trim().required(),
     email: Joi.string().trim().email().required(),
-    password: Joi.string().min(6).required()
+    password: Joi.string().required()
 });

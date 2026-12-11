@@ -6,6 +6,7 @@
         <div class="card show-card">
             <img src="<%= currentListing.image.url %>" class="card-img-top show-img" alt="<%= currentListing.title %>"> 
             <div class="card-body px-2">
+                <p>Owned by : <i><%= currentListing.owner.username %></i></p>
                 <p class="card-text mb-1"><%= currentListing.description %></p>
                 <p class="card-text mb-1"><b>&#8377;<%= currentListing.price.toLocaleString("en-IN") %></b> / night</p>
                 <p class="card-text text-muted"><%= currentListing.location %>, <%= currentListing.country %></p>
