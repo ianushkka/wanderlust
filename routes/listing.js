@@ -34,8 +34,8 @@ router.get("/new", isLoggedIn, (req,res)=>{
 // show route
 router.get("/:id",async(req,res)=>{
     const id = req.params.id; 
-    const currentListing = await(Listing.findById(id).populate("reviews").populate("owner"));
-     if(!currentListing){
+    const currentListing = await(Listing.findById(id).populate({path:"reviews",populate:{path:"author"} }).populate("owner"));
+    if(!currentListing){
         throw new ExpressError(404,"Listing not found");
     } 
     res.render("listings/show.ejs",{currentListing});
