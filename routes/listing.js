@@ -7,6 +7,8 @@ const {listingSchema} = require("../schema.js");
 const Review = require("../models/reviews.js");
 const ExpressError = require("../utils/ExpressError.js"); 
 
+const {isLoggedIn,isOwner} = require("../middleware.js");
+
 
 const validateListing = (req,res,next) =>{
     const {error} = listingSchema.validate(req.body);
@@ -24,7 +26,7 @@ router.get("/",async(req,res)=>{
 })
 
 // get for new listing form
-router.get("/new", (req,res)=>{
+router.get("/new", isLoggedIn, (req,res)=>{
     res.render("listings/new.ejs");
 
 })
@@ -32,8 +34,8 @@ router.get("/new", (req,res)=>{
 // show route
 router.get("/:id",async(req,res)=>{
     const id = req.params.id; 
-    const currentListing = await(Listing.findById(id).populate("reviews"));
-     if(!currentListing){
+    const currentListing = await(Listing.findById(id).populate({path:"reviews",populate:{path:"author"} }).populate("owner"));
+    if(!currentListing){
         throw new ExpressError(404,"Listing not found");
     } 
     res.render("listings/show.ejs",{currentListing});
@@ -41,7 +43,7 @@ router.get("/:id",async(req,res)=>{
 })
 
 // edit route (get req for edit form)
-router.get("/:id/edit",async(req,res)=>{
+router.get("/:id/edit",isLoggedIn,isOwner,async(req,res)=>{
     const id = req.params.id;  
     const currentListing = await Listing.findById(id);
     if(!currentListing){
@@ -51,7 +53,7 @@ router.get("/:id/edit",async(req,res)=>{
 })
 
 // edit form patch req 
-router.patch("/:id",validateListing,async(req,res)=>{
+router.patch("/:id",isLoggedIn,isOwner,validateListing,async(req,res)=>{
     const id = req.params.id;
     const { image, ...rest } = req.body.listing;
     const update = await Listing.findByIdAndUpdate(
@@ -68,8 +70,9 @@ router.patch("/:id",validateListing,async(req,res)=>{
 })
 
 // post for new listing
-router.post("/",validateListing,async(req,res)=>{
+router.post("/",isLoggedIn,validateListing,async(req,res)=>{
     const newListing = req.body.listing; 
+    newListing.owner = req.user._id;
     await Listing.insertOne(newListing);
     req.flash("success","New listing created"); 
     res.redirect("/listings");
@@ -77,7 +80,7 @@ router.post("/",validateListing,async(req,res)=>{
 })
 
 // delete req
-router.delete("/:id",async(req,res)=>{
+router.delete("/:id",isLoggedIn,isOwner,async(req,res)=>{
     const id = req.params.id;
     
     const currentListing = await Listing.findById(id); 

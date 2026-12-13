@@ -5,6 +5,7 @@ const ExpressError = require("../utils/ExpressError.js");
 const {reviewSchema} = require("../schema.js"); 
 const Listing = require("../models/listings.js");
 const Review = require("../models/reviews.js");
+const { isLoggedIn,isAuthor } = require("../middleware.js");
 
 
 const validateReview = (req,res,next) =>{
@@ -17,7 +18,7 @@ const validateReview = (req,res,next) =>{
 }
 
 // review route - add review
-router.post("/reviews", validateReview, async(req,res)=>{
+router.post("/reviews",isLoggedIn,validateReview, async(req,res)=>{
     const id = req.params.id; 
     const currentListing = await(Listing.findById(id));
 
@@ -25,6 +26,7 @@ router.post("/reviews", validateReview, async(req,res)=>{
         throw new ExpressError(404,"Listing not found");
     }
     const newReview = new Review(req.body.review);
+    newReview.author = req.user._id;
     currentListing.reviews.push(newReview);
     await newReview.save();
     await currentListing.save();
@@ -34,7 +36,7 @@ router.post("/reviews", validateReview, async(req,res)=>{
 })
 
 // delete review 
-router.delete("/reviews/:rId", async(req,res)=>{
+router.delete("/reviews/:rId",isLoggedIn,isAuthor,async(req,res)=>{
     const id = req.params.id; 
     const currentListing = await Listing.findById(id);
     if(!currentListing){

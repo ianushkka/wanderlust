@@ -9,11 +9,17 @@ const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
 const flash = require("connect-flash");
 
+const passport = require("passport");
+const LocalStrategy = require("passport-local"); 
+const User = require("./models/users.js");
+
 
 
 
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js");
+const usersRouter = require("./routes/user.js");
+
 
 const app = express(); 
 
@@ -52,9 +58,19 @@ const sessionOptions = {
 app.use(session(sessionOptions));
 app.use(flash());
 
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.use(new LocalStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+
 app.use((req,res,next)=>{
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error"); 
+    res.locals.currUser = req.user;
     next();
 })
 
@@ -66,6 +82,8 @@ app.get("/",(req,res)=>{
 
 app.use("/listings", listings);
 app.use("/listings/:id", reviews);
+app.use("/", usersRouter);
+
 
 
 // 404 for any URL that matched no route

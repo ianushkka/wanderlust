@@ -6,6 +6,7 @@
         <div class="card show-card">
             <img src="<%= currentListing.image.url %>" class="card-img-top show-img" alt="<%= currentListing.title %>"> 
             <div class="card-body px-2">
+                <p>Owned by : <i><%= currentListing.owner.username %></i></p>
                 <p class="card-text mb-1"><%= currentListing.description %></p>
                 <p class="card-text mb-1"><b>&#8377;<%= currentListing.price.toLocaleString("en-IN") %></b> / night</p>
                 <p class="card-text text-muted"><%= currentListing.location %>, <%= currentListing.country %></p>
@@ -14,13 +15,15 @@
 
         </div>
 
-        <a href="/listings/<%= currentListing._id%>/edit" class="edit-listing-btn">
-            <button>Edit</button>
-        </a>
-        <br>
-        <form action="/listings/<%= currentListing._id %>?_method=DELETE" method="POST" class="delete-listing-btn">    
-            <button>Delete</button>
-        </form>
+        <% if (currUser && currUser._id.equals(currentListing.owner._id)) { %>
+            <a href="/listings/<%= currentListing._id%>/edit" class="edit-listing-btn">
+                <button>Edit</button>
+            </a>
+            <br>
+            <form action="/listings/<%= currentListing._id %>?_method=DELETE" method="POST" class="delete-listing-btn">    
+                <button>Delete</button>
+            </form>
+        <% } %>
 
         <hr>
 
@@ -48,14 +51,18 @@
         
         <% for (let review of currentListing.reviews) { %>
             <div class="card mb-3">
+                <div class="ms-2"><b>Author : <%= review.author.username %> </b></div>
                 <div class="card-body">
+                    
                     <h6 class="card-title">Rating: <%= review.rating %> / 5</h6>
                     <p class="card-text"><%= review.comment %></p>
                 </div>
 
-                <form action="/listings/<%= currentListing._id%>/reviews/<%= review._id %>?_method=DELETE" method="POST">
-                    <button class="btn btn-sm btn-dark mb-2 ms-2">Delete</button>
-                </form>
+                <% if(currUser && currUser._id.equals(review.author._id)){ %>
+                    <form action="/listings/<%= currentListing._id%>/reviews/<%= review._id %>?_method=DELETE" method="POST">
+                        <button class="btn btn-sm btn-dark mb-2 ms-2">Delete</button>
+                    </form>
+                <% } %>
             </div>
         <% } %>
     </div>
