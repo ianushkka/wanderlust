@@ -7,7 +7,7 @@ const {listingSchema} = require("../schema.js");
 const Review = require("../models/reviews.js");
 const ExpressError = require("../utils/ExpressError.js"); 
 
-const {isLoggedIn} = require("../middleware.js");
+const {isLoggedIn,isOwner} = require("../middleware.js");
 
 
 const validateListing = (req,res,next) =>{
@@ -43,7 +43,7 @@ router.get("/:id",async(req,res)=>{
 })
 
 // edit route (get req for edit form)
-router.get("/:id/edit",isLoggedIn,async(req,res)=>{
+router.get("/:id/edit",isLoggedIn,isOwner,async(req,res)=>{
     const id = req.params.id;  
     const currentListing = await Listing.findById(id);
     if(!currentListing){
@@ -53,7 +53,7 @@ router.get("/:id/edit",isLoggedIn,async(req,res)=>{
 })
 
 // edit form patch req 
-router.patch("/:id",isLoggedIn,validateListing,async(req,res)=>{
+router.patch("/:id",isLoggedIn,isOwner,validateListing,async(req,res)=>{
     const id = req.params.id;
     const { image, ...rest } = req.body.listing;
     const update = await Listing.findByIdAndUpdate(
@@ -80,7 +80,7 @@ router.post("/",isLoggedIn,validateListing,async(req,res)=>{
 })
 
 // delete req
-router.delete("/:id",isLoggedIn,async(req,res)=>{
+router.delete("/:id",isLoggedIn,isOwner,async(req,res)=>{
     const id = req.params.id;
     
     const currentListing = await Listing.findById(id); 

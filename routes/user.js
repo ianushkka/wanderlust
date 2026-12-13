@@ -37,7 +37,6 @@ router.post("/signup", validateSignup, async(req,res,next)=>{
             if(err){
                 return next(err);
             }
-
             req.flash("success", "Welcome to Wanderlust"); 
             res.redirect("/listings");
 
@@ -67,7 +66,7 @@ router.post("/login",
     }
 );
 
-// get logout form
+// get logout
 router.get("/logout",(req,res,next)=>{
     req.logout((err)=>{
         if(err){
