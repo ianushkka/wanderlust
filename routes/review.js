@@ -5,7 +5,7 @@ const ExpressError = require("../utils/ExpressError.js");
 const {reviewSchema} = require("../schema.js"); 
 const Listing = require("../models/listings.js");
 const Review = require("../models/reviews.js");
-const { isLoggedIn } = require("../middleware.js");
+const { isLoggedIn,isAuthor } = require("../middleware.js");
 
 
 const validateReview = (req,res,next) =>{
@@ -36,7 +36,7 @@ router.post("/reviews",isLoggedIn,validateReview, async(req,res)=>{
 })
 
 // delete review 
-router.delete("/reviews/:rId",isLoggedIn,async(req,res)=>{
+router.delete("/reviews/:rId",isLoggedIn,isAuthor,async(req,res)=>{
     const id = req.params.id; 
     const currentListing = await Listing.findById(id);
     if(!currentListing){
