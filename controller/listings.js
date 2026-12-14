@@ -48,8 +48,13 @@ module.exports.patchEditForm = async(req,res)=>{
 };
 
 module.exports.postNewListing = async(req,res)=>{
+    let url = req.file.path;
+    let filename = req.file.filename;
+
     const newListing = req.body.listing; 
     newListing.owner = req.user._id;
+
+    newListing.image = {url,filename}
     await Listing.insertOne(newListing);
     req.flash("success","New listing created"); 
     res.redirect("/listings");

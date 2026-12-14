@@ -14,8 +14,6 @@ const LocalStrategy = require("passport-local");
 const User = require("./models/users.js");
 
 
-
-
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js");
 const usersRouter = require("./routes/user.js");

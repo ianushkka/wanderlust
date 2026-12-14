@@ -11,6 +11,12 @@ const {isLoggedIn,isOwner} = require("../middleware.js");
 const listingController = require("../controller/listings.js");
 
 
+const multer  = require('multer');
+const {storage} = require("../cloudConfig.js")
+const upload = multer({storage});
+
+
+
 const validateListing = (req,res,next) =>{
     const {error} = listingSchema.validate(req.body);
     if(error){
@@ -24,7 +30,8 @@ router.route("/")
     // Listings
     .get(listingController.showIndex)
     // post for new listing
-    .post(isLoggedIn,validateListing, listingController.postNewListing);
+    .post(isLoggedIn,validateListing,upload.single("listing[image]"), listingController.postNewListing);
+    
 
 
     
