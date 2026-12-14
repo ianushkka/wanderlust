@@ -19,23 +19,23 @@ const validateSignup = (req,res,next) =>{
 }
 
 // get signup form
-router.get("/signup",userController.renderSignupForm); 
+router.route("/signup")
+    .get(userController.renderSignupForm)
+    .post(validateSignup, userController.postSignupForm);
 
-// post signup form
-router.post("/signup", validateSignup, userController.postSignupForm);
+
 
 // get login form
-router.get("/login", userController.getLoginForm);
-
-// post login 
-router.post("/login",
-    saveRedirectedUrl,
+router.route("/login")
+    .get(userController.getLoginForm)
+    .post(saveRedirectedUrl,
     passport.authenticate("local", {
         failureRedirect: "/login",
         failureFlash: true
     }),
     userController.postLoginForm
 );
+
 
 // get logout
 router.get("/logout", userController.logout);

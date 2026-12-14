@@ -20,26 +20,31 @@ const validateListing = (req,res,next) =>{
     next();
 }
 
-// Listings
-router.get("/",listingController.showIndex);
+router.route("/") 
+    // Listings
+    .get(listingController.showIndex)
+    // post for new listing
+    .post(isLoggedIn,validateListing, listingController.postNewListing);
 
+
+    
 // get for new listing form
 router.get("/new", isLoggedIn, listingController.newListingForm);
 
-// show route
-router.get("/:id", listingController.showListing);
+
 
 // edit route (get req for edit form)
 router.get("/:id/edit",isLoggedIn,isOwner, listingController.getEditForm);
 
-// edit form patch req 
-router.patch("/:id",isLoggedIn,isOwner,validateListing,listingController.patchEditForm);
 
-// post for new listing
-router.post("/",isLoggedIn,validateListing, listingController.postNewListing);
+router.route("/:id")
+    // show route
+    .get(listingController.showListing)
+    // edit form patch req 
+    .patch(isLoggedIn,isOwner,validateListing,listingController.patchEditForm)
+    // delete req
+    .delete(isLoggedIn,isOwner, listingController.destroyListing);
 
-// delete req
-router.delete("/:id",isLoggedIn,isOwner, listingController.destroyListing);
 
 
 module.exports = router;
