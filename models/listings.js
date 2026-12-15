@@ -41,7 +41,16 @@ const listingSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref:"User",
         required:true
-    }
+    },
+    geometry: {
+        type: {
+            type: String,
+            enum: ["Point"]
+    },
+        coordinates: {
+            type: [Number]
+        }
+},
    
 })
     

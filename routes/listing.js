@@ -30,7 +30,7 @@ router.route("/")
     // Listings
     .get(listingController.showIndex)
     // post for new listing
-    .post(isLoggedIn,validateListing,upload.single("listing[image]"), listingController.postNewListing);
+    .post(isLoggedIn,upload.single("listing[image]"),validateListing, listingController.postNewListing);
     
 
 
@@ -48,7 +48,7 @@ router.route("/:id")
     // show route
     .get(listingController.showListing)
     // edit form patch req 
-    .patch(isLoggedIn,isOwner,validateListing,listingController.patchEditForm)
+    .patch(isLoggedIn,isOwner,upload.single("listing[image]"),validateListing,listingController.patchEditForm)
     // delete req
     .delete(isLoggedIn,isOwner, listingController.destroyListing);
 
