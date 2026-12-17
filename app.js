@@ -7,6 +7,7 @@ const methodOverride = require("method-override");
 const ExpressError = require("./utils/ExpressError.js"); 
 
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
 
 const passport = require("passport");
@@ -42,8 +43,22 @@ app.use(methodOverride("_method"));
 app.engine("ejs",ejsMate);
 app.use(express.static(path.join(__dirname, 'public')));
 
+
+const store = MongoStore.create({
+    mongoUrl : MONGO_URL,
+    crypto:{
+        secret:process.env.SECRET
+    },
+    touchAfter:24*3600
+});
+
+store.on("error",(err)=>{
+    console.log("ERROR IN MONGO SESSION",err);
+});
+
 const sessionOptions = {
-    secret: process.env.SECRET || "mysupersecretstring",
+    store,
+    secret: process.env.SECRET ,
     resave: false,
     saveUninitialized: true,
     cookie: {
@@ -52,6 +67,7 @@ const sessionOptions = {
         httpOnly: true
     }
 };
+
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -72,10 +88,10 @@ app.use((req,res,next)=>{
     next();
 })
 
-// ROOT Route
-app.get("/",(req,res)=>{
-    res.send("Hi, i am root .");
-})  
+// // ROOT Route
+// app.get("/",(req,res)=>{
+//     res.send("Hi, i am root .");
+// })  
 
 
 app.use("/listings", listings);
