@@ -44,7 +44,7 @@ An Airbnb-inspired full-stack web application where users can explore stays, cre
 - **Deployment:** Render
 
 ## Project Structure
-
+```text
 ├── models/          # Mongoose models
 ├── routes/          # Application routes
 ├── controller/      # Route handlers
@@ -56,6 +56,7 @@ An Airbnb-inspired full-stack web application where users can explore stays, cre
 ├── middleware.js    # Authentication & validation
 ├── cloudConfig.js   # Cloudinary configuration
 └── app.js           # Application entry point
+```
 
 ## Run Locally
 
